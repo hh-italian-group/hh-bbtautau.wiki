@@ -66,7 +66,7 @@ $ git clone git@github.com:hh-italian-group/hh-bbtautau.git
 
 #### 2. Prepare analysis working area
 ```shell
-$ ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
+$ ./AnalysisTools/Run/install.sh build AnalysisTools h-tautau hh-bbtautau
 ```
 
 ## Open projects with QtCreator
@@ -78,7 +78,7 @@ b) Start QtCreator and click "Open Project".
 c) Choose *CMakeLists.txt* in the project root directory.
 If asked for cmake path, choose */opt/local/bin/cmake*
 
-d) Set build path to MY_WORKING_DIRECTORY/../build/PROJECT_NAME
+d) Set build path to MY_WORKING_DIRECTORY/build/PROJECT_NAME
 
 e) Run cmake.
 
@@ -90,4 +90,5 @@ g) Build the project (use <kbd>Cmd ⌘</kbd><kbd>B</kbd>)
 
 #### Tips
 
-- To add new file: create in outside and rerun cmake.
+- To add new file: create in outside of the qtcreator (for example, "*touch my_file.h*") and rerun cmake.
+- It is possible to running and debug the code within the qtcreator
