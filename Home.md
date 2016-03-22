@@ -1,1 +1,3 @@
-Welcome to the hh-bbtautau wiki!
+hh-bbtautau wiki pages:
+
+- How to run instructions: [[HowToInstall|HowToInstall]]
