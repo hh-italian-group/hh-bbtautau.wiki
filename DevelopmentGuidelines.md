@@ -40,6 +40,7 @@ PROGRAM_MAIN(simple_analyzer, Arguments) // definition of the main program funct
 
 How to run simple_analyzer:
 ```shell
+./run.sh simple_analyzer --help
 ./run.sh simple_analyzer input.root output.root
 ./run.sh simple_analyzer input.root output.root true
 ./run.sh simple_analyzer --input_file=input.root --output_file=output.root --flag=true
