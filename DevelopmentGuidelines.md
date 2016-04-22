@@ -10,6 +10,7 @@ Go to qt creator and click "Run CMake" on the given project.
 ## Simple analyzer example
 
 ```c++
+// simple_analyzer.cxx
 #include <boost/format.hpp>
 #include "AnalysisTools/Run/include/program_main.h" // definition of wrappers for the program main and program arguments.
 
