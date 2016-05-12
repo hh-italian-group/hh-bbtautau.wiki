@@ -13,6 +13,10 @@ $ cmsenv
 $ git clone git@github.com:hh-italian-group/AnalysisTools.git
 $ git clone git@github.com:hh-italian-group/h-tautau.git
 $ git clone git@github.com:hh-italian-group/hh-bbtautau.git
+$ git clone git@github.com:hh-italian-group/LeptonEff-interface.git HTT-utilities
+$ cd HTT-utilities/LepEffInterface/
+$ git clone https://github.com/CMS-HTT/LeptonEfficiencies.git data
+$ cd ../..
 $ git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
 $ cd TauAnalysis/SVfitStandalone
 $ git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
