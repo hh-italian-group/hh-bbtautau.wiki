@@ -4,25 +4,36 @@
 
 #### 0. Prepare CMSSW release area
 ```shell
-$ cmsrel CMSSW_7_6_3
-$ cd CMSSW_7_6_3/src
-$ cmsenv
+export SCRAM_ARCH=slc6_amd64_gcc493
+cmsrel CMSSW_7_6_3
+cd CMSSW_7_6_3/src
+cmsenv
 ```
-#### 1. Clone repositories and compile CMSSW-dependent code
+#### 1. Clone repositories and build CMSSW-dependent code
 ```shell
-$ git clone git@github.com:hh-italian-group/AnalysisTools.git
-$ git clone git@github.com:hh-italian-group/h-tautau.git
-$ git clone git@github.com:hh-italian-group/hh-bbtautau.git
-$ git clone git@github.com:hh-italian-group/LeptonEff-interface.git HTT-utilities
-$ cd HTT-utilities/LepEffInterface/
-$ git clone https://github.com/CMS-HTT/LeptonEfficiencies.git data
-$ cd ../..
-$ git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
-$ cd TauAnalysis/SVfitStandalone
-$ git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
-$ cd ../..
-$ scram b -j4
+# MVAMET packages
+git cms-addpkg RecoMET/METPUSubtraction
+git cms-addpkg DataFormats/METReco
+git remote add -f mvamet https://github.com/rfriese/cmssw.git
+git checkout MVAMET2_beta_0.6 -b mvamet
+# SVfit packages
+git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
+cd TauAnalysis/SVfitStandalone
+git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
+cd ../..
+# HHKinFit2 packages
+git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
+# LeptonEfficiencies packages
+git clone git@github.com:hh-italian-group/LeptonEff-interface.git HTT-utilities
+git clone git@github.com:CMS-HTT/LeptonEfficiencies.git HTT-utilities/LepEffInterface/data
+# hh-italian-group packages
+git clone git@github.com:hh-italian-group/AnalysisTools.git
+git clone git@github.com:hh-italian-group/h-tautau.git
+git clone git@github.com:hh-italian-group/hh-bbtautau.git
+# Build
+scram b -j4
 ```
+
 #### 2. Prepare analysis working area
 ```shell
 $ ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
