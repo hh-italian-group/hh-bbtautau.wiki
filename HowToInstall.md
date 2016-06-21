@@ -2,20 +2,45 @@
 
 ## How to install on Scientific Linux 6 with CMSSW
 
-#### 0. Prepare CMSSW release area
+### Install and build packages
+
+#### Release dependent steps: CMSSW 76x
+
 ```shell
+# Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc493
 cmsrel CMSSW_7_6_3
 cd CMSSW_7_6_3/src
 cmsenv
-```
-#### 1. Clone repositories and build CMSSW-dependent code
-```shell
 # MVAMET packages
 git cms-addpkg RecoMET/METPUSubtraction
 git cms-addpkg DataFormats/METReco
 git remote add -f mvamet https://github.com/rfriese/cmssw.git
 git checkout MVAMET2_beta_0.6 -b mvamet
+```
+
+#### Release dependent steps: CMSSW 80x
+
+```shell
+# Prepare CMSSW release area
+export SCRAM_ARCH=slc6_amd64_gcc530
+cmsrel CMSSW_8_0_7
+cd CMSSW_8_0_7/src
+cmsenv
+# MVAMET packages
+git cms-addpkg RecoMET/METPUSubtraction
+git cms-addpkg DataFormats/METReco
+git remote add -f mvamet https://github.com/rfriese/cmssw.git
+git checkout mvamet/mvamet80 -b mvamet
+mkdir RecoMET/METPUSubtraction/data
+cd RecoMET/METPUSubtraction/data
+wget https://github.com/rfriese/cmssw/raw/MVAMET2_beta_0.6/RecoMET/METPUSubtraction/data/weightfile.root
+cd ../../..
+```
+
+#### Release independent steps
+
+```shell
 # SVfit packages
 git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
 cd TauAnalysis/SVfitStandalone
@@ -34,7 +59,7 @@ git clone git@github.com:hh-italian-group/hh-bbtautau.git
 scram b -j4
 ```
 
-#### 2. Prepare analysis working area
+### Prepare analysis working area
 ```shell
 $ ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
 ```
