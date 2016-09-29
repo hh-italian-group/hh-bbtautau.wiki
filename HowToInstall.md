@@ -2,24 +2,7 @@
 
 ## How to install on Scientific Linux 6 with CMSSW
 
-### Install and build packages
-
-#### Release dependent steps: CMSSW 76x
-
-```shell
-# Prepare CMSSW release area
-export SCRAM_ARCH=slc6_amd64_gcc493
-cmsrel CMSSW_7_6_3
-cd CMSSW_7_6_3/src
-cmsenv
-# MVAMET packages
-git cms-addpkg RecoMET/METPUSubtraction
-git cms-addpkg DataFormats/METReco
-git remote add -f mvamet https://github.com/rfriese/cmssw.git
-git checkout MVAMET2_beta_0.6 -b mvamet
-```
-
-#### Release dependent steps: CMSSW 80x
+### Installation for tuple production
 
 ```shell
 # Prepare CMSSW release area
@@ -36,11 +19,27 @@ mkdir RecoMET/METPUSubtraction/data
 cd RecoMET/METPUSubtraction/data
 wget https://github.com/rfriese/cmssw/raw/MVAMET2_beta_0.6/RecoMET/METPUSubtraction/data/weightfile.root
 cd ../../..
+# SVfit packages
+git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
+cd TauAnalysis/SVfitStandalone
+git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
+cd ../..
+# HHKinFit2 packages
+git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
+# hh-italian-group packages
+git clone git@github.com:hh-italian-group/AnalysisTools.git
+git clone git@github.com:hh-italian-group/h-tautau.git
+# Build
+scram b -j4
 ```
 
-#### Release independent steps
-
+### Installation for tuple analyses
 ```shell
+# Prepare CMSSW release area
+export SCRAM_ARCH=slc6_amd64_gcc530
+cmsrel CMSSW_8_0_7
+cd CMSSW_8_0_7/src
+cmsenv
 # SVfit packages
 git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
 cd TauAnalysis/SVfitStandalone
@@ -55,14 +54,48 @@ git clone git@github.com:CMS-HTT/LeptonEfficiencies.git HTT-utilities/LepEffInte
 git clone git@github.com:hh-italian-group/AnalysisTools.git
 git clone git@github.com:hh-italian-group/h-tautau.git
 git clone git@github.com:hh-italian-group/hh-bbtautau.git
+# Prepare analysis working area
+./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
+```
+### Installation for limit extraction and tuple analyses
+```shell
+# Prepare CMSSW release area
+export SCRAM_ARCH=slc6_amd64_gcc491
+cmsrel CMSSW_7_4_7
+cd CMSSW_7_4_7/src
+cmsenv
+# Combine tool
+git clone https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit.git HiggsAnalysis/CombinedLimit
+cd HiggsAnalysis/CombinedLimit
+git checkout v6.3.0
+cd ../..
+# CombineHarvester package
+git clone https://github.com/cms-analysis/CombineHarvester.git
+# HH stat tools
+git clone git@github.com:hh-italian-group/HHStatAnalysis.git
+cd HHStatAnalysis
+git checkout ttbb-it
+cd ..
+# SVfit packages
+git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
+cd TauAnalysis/SVfitStandalone
+git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
+cd ../..
+# HHKinFit2 packages
+git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
+# LeptonEfficiencies packages
+git clone git@github.com:hh-italian-group/LeptonEff-interface.git HTT-utilities
+git clone git@github.com:CMS-HTT/LeptonEfficiencies.git HTT-utilities/LepEffInterface/data
+# hh-italian-group packages
+git clone git@github.com:hh-italian-group/AnalysisTools.git
+git clone git@github.com:hh-italian-group/h-tautau.git
+git clone git@github.com:hh-italian-group/hh-bbtautau.git
+# Prepare analysis working area
+./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
 # Build
 scram b -j4
 ```
 
-### Prepare analysis working area
-```shell
-$ ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
-```
 ## How to install on Mac OS X
 
 #### 0. Prerequisites
