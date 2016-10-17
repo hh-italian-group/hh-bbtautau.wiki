@@ -7,22 +7,22 @@
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc530
-cmsrel CMSSW_8_0_7
-cd CMSSW_8_0_7/src
+cmsrel CMSSW_8_0_20
+cd CMSSW_8_0_20/src
 cmsenv
 # MVAMET packages
 git cms-addpkg RecoMET/METPUSubtraction
 git cms-addpkg DataFormats/METReco
 git remote add -f mvamet https://github.com/rfriese/cmssw.git
-git checkout mvamet/mvamet80 -b mvamet
+git checkout mvamet/mvamet8020 -b mvamet
 mkdir RecoMET/METPUSubtraction/data
 cd RecoMET/METPUSubtraction/data
 wget https://github.com/rfriese/cmssw/raw/MVAMET2_beta_0.6/RecoMET/METPUSubtraction/data/weightfile.root
-cd ../../..
+cd $CMSSW_BASE/src
 # SVfit packages
 git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
 cd TauAnalysis/SVfitStandalone
-git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
+git checkout HIG-16-006
 cd ../..
 # HHKinFit2 packages
 git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
@@ -37,13 +37,13 @@ scram b -j4
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc530
-cmsrel CMSSW_8_0_7
-cd CMSSW_8_0_7/src
+cmsrel CMSSW_8_0_20
+cd CMSSW_8_0_20/src
 cmsenv
 # SVfit packages
 git clone git@github.com:veelken/SVfit_standalone.git TauAnalysis/SVfitStandalone
 cd TauAnalysis/SVfitStandalone
-git checkout dd7cf43e3f930040959f7d700cef976307d7cec3
+git checkout HIG-16-006
 cd ../..
 # HHKinFit2 packages
 git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
@@ -57,6 +57,7 @@ git clone git@github.com:hh-italian-group/hh-bbtautau.git
 # Prepare analysis working area
 ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
 ```
+
 ### Installation for limit extraction and tuple analyses
 ```shell
 # Prepare CMSSW release area
