@@ -35,10 +35,10 @@ mkdir -p output/results
 1. Create text file with list of the input files (e.g. 'TTbar.txt')
 
  Example:
-```
-/store/mc/RunIISpring16MiniAODv2/TTJets_TuneCUETP8M1_13TeV-amcatnloFXFX-pythia8/MINIAODSIM/PUSpring16RAWAODSIM_80X_mcRun2_asymptotic_2016_miniAODv2_v0-v1/10000/00D85087-7925-E611-BE0A-6C3BE5B59200.root
-/store/mc/RunIISpring16MiniAODv2/TTJets_TuneCUETP8M1_13TeV-amcatnloFXFX-pythia8/MINIAODSIM/PUSpring16RAWAODSIM_80X_mcRun2_asymptotic_2016_miniAODv2_v0-v1/10000/0C37694B-7325-E611-9E01-0025904C66F4.root
-```
+ ```
+ /store/mc/RunIISpring16MiniAODv2/TTJets_TuneCUETP8M1_13TeV-amcatnloFXFX-pythia8/MINIAODSIM/PUSpring16RAWAODSIM_80X_mcRun2_asymptotic_2016_miniAODv2_v0-v1/10000/00D85087-7925-E611-BE0A-6C3BE5B59200.root
+ /store/mc/RunIISpring16MiniAODv2/TTJets_TuneCUETP8M1_13TeV-amcatnloFXFX-pythia8/MINIAODSIM/PUSpring16RAWAODSIM_80X_mcRun2_asymptotic_2016_miniAODv2_v0-v1/10000/0C37694B-7325-E611-9E01-0025904C66F4.root
+ ```
 
 2. Run Production.py to produce event tuples.
 
