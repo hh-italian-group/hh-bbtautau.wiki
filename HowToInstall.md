@@ -29,6 +29,8 @@ git clone git@github.com:hh-italian-group/HHKinFit2.git HHKinFit2/HHKinFit2
 # hh-italian-group packages
 git clone git@github.com:hh-italian-group/AnalysisTools.git
 git clone git@github.com:hh-italian-group/h-tautau.git
+# Prepare analysis working area
+./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau
 # Build
 scram b -j4
 ```
