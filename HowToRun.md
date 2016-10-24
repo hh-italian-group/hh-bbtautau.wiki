@@ -59,6 +59,7 @@ tupleOutput         | name of the output file where to store tuples
 runSVfit            | whatever to run SVfit or not | True, False
 runKinFit           | whatever to run KinFit or not | True, False
 lumiFile            | JSON file with lumi mask for the data |
+maxEvents           | max number of events processed | int number
 
 Examples:
 ```shell
