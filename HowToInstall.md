@@ -2,7 +2,23 @@
 
 ## How to install on Scientific Linux 6 with CMSSW
 
-### Installation for tuple production
+The recommended way to install hh-italian-group framework is by using install_framework.sh script located in https://github.com/hh-italian-group/hh-bbtautau/blob/master/Run/install_framework.sh
+```shell
+curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s MODE [N_JOBS] [CMSSW_RELEASE]
+```
+where MODE is the installation mode: *prod* for tuples production, *ana* for tuples analysis, and *limits* for limits extraction; N_JOBS is the number of jobs to run simultaneous during the compilation (default 4), CMSSW_RELEASE is the CMSSW release (default value depends on the installation mode).
+
+Examples:
+```shell
+# For tuples production
+curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s prod
+# For tuples analysis
+curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s ana
+# For limits extraction
+curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s limits
+```
+
+### **OBSOLETE** Installation for tuple production
 
 ```shell
 # Prepare CMSSW release area
@@ -35,7 +51,7 @@ git clone git@github.com:hh-italian-group/h-tautau.git
 scram b -j4
 ```
 
-### Installation for tuple analyses
+### **OBSOLETE** Installation for tuple analyses
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc530
@@ -60,7 +76,7 @@ git clone git@github.com:hh-italian-group/hh-bbtautau.git
 ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
 ```
 
-### Installation for limit extraction and tuple analyses
+### **OBSOLETE** Installation for limit extraction and tuple analyses
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc491
