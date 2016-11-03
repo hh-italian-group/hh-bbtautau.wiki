@@ -18,7 +18,7 @@ curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Ru
 curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s limits
 ```
 
-### **OBSOLETE** Installation for tuple production
+### *OBSOLETE* Installation for tuple production
 
 ```shell
 # Prepare CMSSW release area
@@ -51,7 +51,7 @@ git clone git@github.com:hh-italian-group/h-tautau.git
 scram b -j4
 ```
 
-### **OBSOLETE** Installation for tuple analyses
+### *OBSOLETE* Installation for tuple analyses
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc530
@@ -76,7 +76,7 @@ git clone git@github.com:hh-italian-group/hh-bbtautau.git
 ./AnalysisTools/Run/install.sh ../build AnalysisTools h-tautau hh-bbtautau
 ```
 
-### **OBSOLETE** Installation for limit extraction and tuple analyses
+### *OBSOLETE* Installation for limit extraction and tuple analyses
 ```shell
 # Prepare CMSSW release area
 export SCRAM_ARCH=slc6_amd64_gcc491
