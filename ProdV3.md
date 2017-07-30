@@ -42,10 +42,10 @@ cd h-tautau/Production/crab
 ```
 
 2. Periodically (1-2 times per day) check jobs status
-```shell
-./multicrab.py --workArea work-area --crabCmd status
-```
-Analyze output of the status command for each task:
+    ```shell
+    ./multicrab.py --workArea work-area --crabCmd status
+    ```
+    Analyze output of the status command for each task:
 
     1. If few jobs were failed without any persistent pattern, resubmit them:
     ```shell
@@ -76,9 +76,10 @@ Analyze output of the status command for each task:
 
 3. **TODO** Submit merge jobs output files on the stage out server.
 
-  * For partially finished tasks wait for the recovery task to be finished before start merging.
+    * For partially finished tasks wait for the recovery task to be finished before start merging.
 
-  Use find_new_jobs.sh, submit_tuple_hadd.sh, collect_tuple_hadd.sh
+    Use find_new_jobs.sh, submit_tuple_hadd.sh, collect_tuple_hadd.sh
+
 4. **TODO** Split large merged files into N parts in order to satisfy cernbox requirement that file size should be less than 8GB.
 use submit_job.sh split_tree.py
 ```shell
