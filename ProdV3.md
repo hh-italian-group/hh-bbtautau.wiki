@@ -36,12 +36,14 @@ cd h-tautau/Production/crab
 
 ## Production workflow
 
+Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of the production.
+
 1. Submit jobs
     ```shell
     ./submit.py --work-area work-area --cfg ../python/Production.py --site T2_IT_Pisa --output hh_bbtautau_prod_v3 config1 [config2] ...
     ```
 
-2. Periodically (1-2 times per day) check jobs status
+2. Check jobs status
     ```shell
     ./multicrab.py --workArea work-area --crabCmd status
     ```
@@ -102,9 +104,9 @@ cd h-tautau/Production/crab
 
 5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full.
     ```shell
-    rsync -auv --dry-run output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    rsync -auv --chmod=g+w --dry-run output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     # if everything ok
-    rsync -auv output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    rsync -auv --chmod=g+w output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     ```
     * Update prod_v3 spreadsheet accordingly.
     * Tuples the will be transfered by the production coordinator into the central prod_v3 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2016_v3.
@@ -112,4 +114,36 @@ cd h-tautau/Production/crab
 6. When all production is over, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
 
 ## CRAB troubleshoot
-**TODO**
+1. Common failure reasons
+    * Jobs are failing due to memory excess.
+        **Solution** Resubmit jobs requiring more memore per job, e.g.:
+        ```shell
+        crab resubmit --maxmemory 4000 -d work-area/TASK_AREA
+        ```
+    * Jobs are failing on some servers
+        **Solution** Resubmit jobs using black or white list, e.g.:
+        ```shell
+        crab resubmit --siteblacklist=T2_IT_Pisa -d work-area/TASK_AREA
+        crab resubmit --sitewhitelist=T2_IT_Pisa -d work-area/TASK_AREA
+        ```
+
+2. How to create recovery task.
+    Do this, only if problem can't be solved using crab resubmit and recipes suggested in the previous points.
+    Possible reasons to create a recovery task are:
+    * Some jobs persistently exceed execution time limit, so smaller jobs should be created.
+    * Some bugs in the code which are relevant only in a rare conditions which were met for some jobs in the task.
+        * if bug is can affect also the successfully finished jobs, the entire task should be re-run from scratch.
+
+    Here are the steps to create recovery task:
+    1. Fix all bugs in the code, if there are any.
+    2. Wait until all job has or 'finished' or 'failed' status.
+    3. Retrieve crab report:
+        ```shell
+        crab report -d finished-partial/TASK_AREA
+        ```
+    4. Use file 'results/notFinishedLumis.json' in the task area as the lumi mask for the recovery task.
+        Create recovery task using submit.py:
+        ```shell
+        ./submit.py --work-area work-area --cfg ../python/Production.py --site T2_IT_Pisa --output hh_bbtautau_prod_v3 --jobNames FAILED_TASK_NAME --lumiMask finished-partial/TASK_AREA/results/notFinishedLumis.json --jobNameSuffix recovery1 FAILED_TASK_CFG
+        ```
+    5. Follow production workflow procedure.
