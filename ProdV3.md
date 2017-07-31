@@ -73,21 +73,43 @@ cd h-tautau/Production/crab
         ```
 
     6. Update prod_v3 spreadsheet accordingly. 'finished-partial' task should be considered as not complete, so no updates in the spreadsheet are needed.
+        ```shell
+        for NAME in finished* ; do echo "$NAME:" ; if [ -f prev-check/$NAME.txt ] ; then diff current-check/$NAME.txt prev-check/$NAME.txt ; else cat current-check/$NAME.txt ; fi ; done
+        ```
 
 3. Submit merge jobs output files on the stage out server.
 
     * For partially finished tasks wait for the recovery task to be finished before start merging.
+    * Support of partially finished jobs is not implemented yet.
 
-    Use find_new_jobs.sh, submit_tuple_hadd.sh, collect_tuple_hadd.sh
+    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new jobs to submit.
+        ```shell
+        ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/merge > job_list.txt
+        ```
 
-4. **TODO** Split large merged files into N parts in order to satisfy cernbox requirement that file size should be less than 8GB.
-    use submit_job.sh split_tree.py
+    2. Submit merge jobs in the local queue.
+        ```shell
+        ./h-tautau/Instruments/submit_tuple_hadd.sh cms job_list.txt output/merge CRAB_OUTPUT_PATH
+        ```
+
+    3. Collect finished jobs.
+        ```shell
+        ./h-tautau/Instruments/collect_tuple_hadd.sh output/merge output/tuples
+        ```
+
+4. **TODO** Split large merged files into several parts in order to satisfy cernbox requirement that file size should be less than 8GB.
+    Use submit_job.sh split_tree.py
+
+5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full.
     ```shell
-    ./h-tautau/Instruments/submit_tuple_hadd.sh production current-check/finished.txt output/07_30_finished /gpfs/ddn/srm/cms/store/user/kandroso/hh_bbtautau_prod_v3
+    rsync -auv --dry-run output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    # if everything ok
+    rsync -auv output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     ```
+    * Update prod_v3 spreadsheet accordingly.
+    * Tuples the will be transfered by the production coordinator into the central prod_v3 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2016_v3.
 
-5. Transfer tuple files into the central prod_v3 cernbox directory. Use sub-directory Full.
-    Update prod_v3 spreadsheet accordingly.
+6. When all production is over, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
 
 ## CRAB troubleshoot
 **TODO**
