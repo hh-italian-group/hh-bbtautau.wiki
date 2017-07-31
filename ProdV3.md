@@ -79,22 +79,27 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         for NAME in finished* ; do echo "$NAME:" ; if [ -f prev-check/$NAME.txt ] ; then diff current-check/$NAME.txt prev-check/$NAME.txt ; else cat current-check/$NAME.txt ; fi ; done
         ```
 
-3. Submit merge jobs output files on the stage out server.
+3. Submit merge jobs output files on the stage out server (before running this procedure the software has to be installed).
 
     * For partially finished tasks wait for the recovery task to be finished before start merging.
     * Support of partially finished jobs is not implemented yet.
 
-    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new jobs to submit.
+    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new 
+       jobs to submit. N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the 
+       src directory in order to run find_new_jobs.sh.
         ```shell
         ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/merge > job_list.txt
         ```
 
-    2. Submit merge jobs in the local queue.
+    2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py 
+       command. For example for Pisa stage out server is /gpfs/ddn/srm/cms/store/user/#YOUR_USERNAME/hh_bbtautau_prod_v3/.
+       A quick suggestion: for samples with less than 1k jobs in submit_tuple_hadd.sh the option -n 11 can be removed, 
+       instead it is important to keep it for samples with 1k or more jobs
         ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh cms job_list.txt output/merge CRAB_OUTPUT_PATH
         ```
 
-    3. Collect finished jobs.
+    3. Collect finished jobs (this script can be run as many times you want).
         ```shell
         ./h-tautau/Instruments/collect_tuple_hadd.sh output/merge output/tuples
         ```
