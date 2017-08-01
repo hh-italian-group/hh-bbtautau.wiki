@@ -22,6 +22,9 @@
 3. Install framework on the stage out site (e.g. Pisa)
     ```shell
     curl -s https://raw.githubusercontent.com/hh-italian-group/hh-bbtautau/master/Run/install_framework.sh | bash -s prod
+    cd CMSSW_8_0_28/src
+    cmsenv
+    ./run.sh MergeRootFiles --help
     ```
 
 ## Setup CRAB working environment
@@ -69,7 +72,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
 
     5. Create job lists for jobs in 'finished' and 'finished-partial' directories and transfer them into stage out server
         ```shell
-        if [ -d current-check ] ; then mv current-check prev-check ; fi
+        if [ -d current-check ] ; then rm -rf prev-check ; mv current-check prev-check ; fi
         mkdir current-check
         for NAME in finished* ; do ./create_job_list.sh $NAME | sort > current-check/$NAME.txt ; done
         ```
@@ -84,17 +87,15 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     * For partially finished tasks wait for the recovery task to be finished before start merging.
     * Support of partially finished jobs is not implemented yet.
 
-    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new 
-       jobs to submit. N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the 
+    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new
+       jobs to submit. N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the
        src directory in order to run find_new_jobs.sh.
         ```shell
         ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/merge > job_list.txt
         ```
 
-    2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py 
+    2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py
        command. For example for Pisa stage out server is /gpfs/ddn/srm/cms/store/user/#YOUR_USERNAME/hh_bbtautau_prod_v3/.
-       A quick suggestion: for samples with less than 1k jobs in submit_tuple_hadd.sh the option -n 11 can be removed, 
-       instead it is important to keep it for samples with 1k or more jobs
         ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh cms job_list.txt output/merge CRAB_OUTPUT_PATH
         ```
@@ -109,9 +110,9 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
 
 5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full.
     ```shell
-    rsync -auv --chmod=g+w --dry-run output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    rsync -auv --chmod=g+w --dry-run output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     # if everything ok
-    rsync -auv --chmod=g+w output/tuples/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    rsync -auv --chmod=g+w output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     ```
     * Update prod_v3 spreadsheet accordingly.
     * Tuples the will be transfered by the production coordinator into the central prod_v3 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2016_v3.
@@ -129,6 +130,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         **Solution** Resubmit jobs using black or white list, e.g.:
         ```shell
         crab resubmit --siteblacklist=T2_IT_Pisa -d work-area/TASK_AREA
+        # OR
         crab resubmit --sitewhitelist=T2_IT_Pisa -d work-area/TASK_AREA
         ```
 
