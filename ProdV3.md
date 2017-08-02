@@ -91,8 +91,10 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
        jobs to submit. N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the
        src directory in order to run find_new_jobs.sh.
         ```shell
-        ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/merge > job_list.txt
+        ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/tuples > job_list.txt
         ```
+       N.B. Check that in job_list.txt there are no jobs which are still running batch system queue for merge (bjobs command 
+       on gridui). In case remove these jobs.
 
     2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py
        command. For example for Pisa stage out server is /gpfs/ddn/srm/cms/store/user/#YOUR_USERNAME/hh_bbtautau_prod_v3/.
