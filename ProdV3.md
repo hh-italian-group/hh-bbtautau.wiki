@@ -37,6 +37,14 @@ cmsenv
 cd h-tautau/Production/crab
 ```
 
+## Production spreadsheet legend
+
+- **done**: all crab jobs are successfully finished
+- **99p**: at least 99% (but not all) of crab jobs are successfully finished
+- **tuple**: tuples for a task that have all crab jobs successfully finished are merged and copied to the central storage (in the stage out site or in the cernbox)
+- **99t**: tuples for a task that have at least 99% (but not all) crab jobs successfully finished are merged and copied to the central storage (in the stage out site or in the cernbox)
+- **done 99t** - a combination of **done** and **99t**: all crab jobs are successfully finished, but tuples in the central storage were produced using outputs when task was in the **99p** state
+
 ## Production workflow
 
 Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of the production.
@@ -57,29 +65,35 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         crab resubmit -d work-area/TASK_AREA
         ```
     2. If significant amount of jobs are failing, one should investigate the reason and take actions accordingly. For more details see the CRAB troubleshoot section below.
-    3. If all jobs are successfully finished, move task area from 'work-area' into 'finished' directory (create it if needed).
+    3. If all jobs are successfully finished, move task area from 'work-area' (or '99p') into 'finished' directory (create it if needed).
         ```shell
         # mkdir -p finished
         mv work-area/TASK_AREA finished/
+        # or
+        mv 99p/TASK_AREA finished/
         ```
-    4. If there is no reasonable hope that some jobs will be successfully finished, move task area from 'work-area' into 'finished-partial' directory (create it if needed).
+    4. For MC tasks, if at least 99% of jobs are successfully finished, move task area from 'work-area' into '99p' directory (create it if needed).
+        ```shell
+        # mkdir -p 99p
+        mv work-area/TASK_AREA 99p/
+        ```
+    5. If there is no reasonable hope that some jobs will be successfully finished and (for MC tasks) the total number successfully finished jobs is less than 99%, move task area from 'work-area' into 'finished-partial' directory (create it if needed).
     Before moving the directory, make sure that all jobs has or 'failed' or 'finished', otherwise wait (use kill command, if necessary).
-    Create recovery task for the failed jobs (see CRAB troubleshoot section).
+        * Create recovery task for the failed jobs (see CRAB troubleshoot section).
         ```shell
         # mkdir -p finished-partial
         mv work-area/TASK_AREA finished-partial/
         ```
-
-    5. Create job lists for jobs in 'finished' and 'finished-partial' directories and transfer them into stage out server
+    6. Create job lists for jobs in 'finished', 'finished-partial' and '99p' directories and transfer them into stage out server
         ```shell
         if [ -d current-check ] ; then rm -rf prev-check ; mv current-check prev-check ; fi
         mkdir current-check
-        for NAME in finished* ; do ./create_job_list.sh $NAME | sort > current-check/$NAME.txt ; done
+        for NAME in finished* 99p ; do ./create_job_list.sh $NAME | sort > current-check/$NAME.txt ; done
         ```
 
-    6. Update prod_v3 spreadsheet accordingly. 'finished-partial' task should be considered as not complete, so no updates in the spreadsheet are needed.
+    7. Update prod_v3 spreadsheet accordingly. 'finished-partial' task should be considered as not complete, so no updates in the spreadsheet are needed.
         ```shell
-        for NAME in finished* ; do echo "$NAME:" ; if [ -f prev-check/$NAME.txt ] ; then diff current-check/$NAME.txt prev-check/$NAME.txt ; else cat current-check/$NAME.txt ; fi ; done
+        for NAME in finished* 99p ; do echo "$NAME:" ; if [ -f prev-check/$NAME.txt ] ; then diff current-check/$NAME.txt prev-check/$NAME.txt ; else cat current-check/$NAME.txt ; fi ; done
         ```
 
 3. Submit merge jobs output files on the stage out server (before running this procedure the software has to be installed).
@@ -88,35 +102,44 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     * Support of partially finished jobs is not implemented yet.
 
     1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new
-       jobs to submit. N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the
-       src directory in order to run find_new_jobs.sh.
+       jobs to submit.
+        * N.B. The file current-check/finished.txt has to be transferred from lxplus to stage out server in the src directory in order to run find_new_jobs.sh.
         ```shell
         ./h-tautau/Instruments/find_new_jobs.sh current-check/finished.txt output/tuples > job_list.txt
+        ./h-tautau/Instruments/find_new_jobs.sh current-check/99p.txt output/tuples_99p $PWD/output/tuples > job_list_99p.txt
         ```
-       N.B. Check that in job_list.txt there are no jobs which are still running in batch system queue for merge (bjobs 
-       command on gridui). In case remove these jobs.
+        * N.B. Check that in job_list.txt there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs.
 
-    2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py
-       command. For example for Pisa stage out server is /gpfs/ddn/srm/cms/store/user/#YOUR_USERNAME/hh_bbtautau_prod_v3/.
+    2. Submit merge jobs in the local queue, where CRAB_OUTPUT_PATH in the output crab path specified in the submit.py command. For example for Pisa stage out server is /gpfs/ddn/srm/cms/store/user/#YOUR_USERNAME/hh_bbtautau_prod_v3/.
         ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh cms job_list.txt output/merge CRAB_OUTPUT_PATH
+        ./h-tautau/Instruments/submit_tuple_hadd.sh cms job_list_99p.txt output/merge_99p CRAB_OUTPUT_PATH
         ```
 
     3. Collect finished jobs (this script can be run as many times you want).
         ```shell
         ./h-tautau/Instruments/collect_tuple_hadd.sh output/merge output/tuples
+        ./h-tautau/Instruments/collect_tuple_hadd.sh output/merge_99p output/tuples_99p
         ```
 
 4. **TODO** Split large merged files into several parts in order to satisfy cernbox requirement that file size should be less than 8GB.
     Use submit_job.sh split_tree.py
 
-5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full.
+5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/.
+    * For 100% complete tasks use Full sub-directory, for >=99% (but not 100%) complete tasks use Full_99p sub-directory.
     ```shell
-    rsync -auv --chmod=g+w --dry-run output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    # Full
+    rsync -auv --chmod=g+rw --dry-run output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
     # if everything ok
-    rsync -auv --chmod=g+w output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+    rsync -auv --chmod=g+rw output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full
+
+    # Full_99p
+    rsync -auv --chmod=g+rw --dry-run output/tuples_99p/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full_99p
+    # if everything ok
+    rsync -auv --chmod=g+rw output/tuples_99p/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v3/Full_99p
     ```
     * Update prod_v3 spreadsheet accordingly.
+    * If 100% tuple is ready, the 99% version should be removed.
     * Tuples the will be transfered by the production coordinator into the central prod_v3 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2016_v3.
 
 6. When all production is over, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
@@ -124,11 +147,13 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
 ## CRAB troubleshoot
 1. Common failure reasons
     * Jobs are failing due to memory excess.
+
         **Solution** Resubmit jobs requiring more memore per job, e.g.:
         ```shell
         crab resubmit --maxmemory 4000 -d work-area/TASK_AREA
         ```
     * Jobs are failing on some servers
+
         **Solution** Resubmit jobs using black or white list, e.g.:
         ```shell
         crab resubmit --siteblacklist=T2_IT_Pisa -d work-area/TASK_AREA
