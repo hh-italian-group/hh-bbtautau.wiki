@@ -71,6 +71,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         mv work-area/TASK_AREA finished/
         ```
     Before moving the directory, make sure that all jobs has or 'failed' or 'finished', otherwise wait (use kill command, if necessary).
+
     4. Create task lists for tasks in 'finished' directory and transfer them into stage out server.
         ```shell
         if [ -d current-check ] ; then rm -rf prev-check ; mv current-check prev-check ; fi
