@@ -42,10 +42,7 @@ cd h-tautau/Production/crab
 ## Production spreadsheet legend
 
 - **done**: all crab jobs are successfully finished
-- **99p**: at least 99% (but not all) of crab jobs are successfully finished
 - **tuple**: tuples for a task that have all crab jobs successfully finished are merged and copied to the central storage (in the stage out site or in the cernbox)
-- **99t**: tuples for a task that have at least 99% (but not all) crab jobs successfully finished are merged and copied to the central storage (in the stage out site or in the cernbox)
-- **done 99t** - a combination of **done** and **99t**: all crab jobs are successfully finished, but tuples in the central storage were produced using outputs when task was in the **99p** state
 
 ## Production workflow
 
