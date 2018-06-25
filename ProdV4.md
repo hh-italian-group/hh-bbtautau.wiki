@@ -96,7 +96,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh cms finished.txt output/merge CRAB_OUTPUT_PATH
         ```
-       or do it interactively in stage out server, using the following command line:
+       or do it interactively in stage out server on fai machine (bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash), using the following command line:
        ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh interactive finished.txt output/merge CRAB_OUTPUT_PATH
         ```
