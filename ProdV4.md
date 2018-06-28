@@ -115,7 +115,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     mv output/tuples_split/SAMPLE*.root output/tuples
     ```
 
-5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2017_v4/. (#NOT YET CREATED#)
+5. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2017_v4/.
     * For 100% complete tasks use Full sub-directory.
     ```shell
     # Full
@@ -124,8 +124,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' output/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2017_v4/Full
     ```
     * Update prod_v4_2017 spreadsheet accordingly.
-    * If 100% tuple is ready, the 99% version should be removed.
-    * Tuples the will be transfered by the production coordinator into the central prod_v4_2017 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2017_v4. (#NOT YET CREATED#)
+    * Tuples the will be transfered by the production coordinator into the central prod_v4_2017 cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples2017_v4.
 
 6. When all production is over, after few weeks of safety delay, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
 
@@ -133,7 +132,7 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
 1. Common failure reasons
     * Jobs are failing due to memory excess.
 
-        **Solution** Resubmit jobs requiring more memore per job, e.g.:
+        **Solution** Resubmit jobs requiring more memory per job, e.g.:
         ```shell
         crab resubmit --maxmemory 4000 -d work-area/TASK_AREA
         ```
