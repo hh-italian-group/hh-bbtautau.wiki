@@ -84,12 +84,11 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     5. For all tasks from 'finished_$YEAR' (especially if they are 99%) create crab reports
         ```shell
         # mkdir -p crab_results_$YEAR
-        for NAME in finished_$YEAR ; do for JOB in $(ls $NAME) ; do if [ ! -f "$NAME/$JOB/results/&JOB.tar..." ] ; then echo "$NAME/$JOB" ; crab report  -d "$NAME/$JOB" ; fi ; done ; done
+        $YEAR/finished e fai il loop per for YEAR in 2016
+        for NAME in $YEAR/finished ; do for JOB in $(ls $NAME) ; do if [ ! -f "$NAME/$JOB/results/&JOB.tar..." ] ; then echo "$NAME/$JOB" ; crab report  -d "$NAME/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz $NAME/$JOB/results/ ; fi ; done ; done
         ``` 
-       in order to have the possibility to run the jobs that are missing
-       fai archive $NAME/$JOB/results/&JOB.tar... e poi copia in crab_results_$YEAR
+       in order to have the possibility to run the jobs that are missing.
        
-
     6. Update prod_v5_$YEAR spreadsheet accordingly. If the jobs are finished at 99% report this on the spreadsheet
         ```shell
         for NAME in finished_$YEAR ; do echo "$NAME:" ; if [ -f prev-check_$YEAR/$NAME.txt ] ; then diff current-check_$YEAR/$NAME.txt prev-check_$YEAR/$NAME.txt ; else cat current-check_$YEAR/$NAME.txt ; fi ; done
