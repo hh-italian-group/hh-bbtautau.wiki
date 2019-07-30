@@ -166,3 +166,11 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     5. Follow production workflow procedure.
 
 3. Create prepare local jobs (when there are few jobs failed):
+    1. Once you have setup the environment, you need to create the CRAB project directory for your task. If you         have already submitted the task you can simply cd to the project directory created at submission time or create it with the crab remake command; 
+    2. have not yet submitted the task, do it with the --dryrun option 
+    Once the CRAB project directory is created, execute
+    ```shell
+    crab preparelocal --dir = <PROJECTDIR>
+    ```
+    and then execute locally the script that is created.
+
