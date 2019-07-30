@@ -4,35 +4,35 @@
 
 1. Install framework on lxplus in a prod workspace directory without creating CMSSW release area
     ```shell
-    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v4/install_framework.sh | bash -s prod17
+    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v5/install_framework.sh | bash -s prod 4
     ```
 
 2. Check framework production functionality interactively for a few samples
     ```shell
-    cd CMSSW_9_4_8/src
+    cd CMSSW_10_2_16/src
     cmsenv
-    # Graviton 450 sample - if not in Pisa download it and put the correct path in the txt
-    echo /store/mc/RunIIFall17MiniAODv2/GluGluToBulkGravitonToHHTo2B2Tau_M-450_narrow_13TeV-madgraph/MINIAODSIM/PU2017_12Apr2018_94X_mc2017_realistic_v14-v1/90000/1CA54262-F442-E811-8262-0CC47A4D7694.root > Graviton_450.txt
+    # choose one sample and if not in Pisa/lxplus download it and put the correct path in the txt. For example
+    echo /afs/cern.ch/work/m/mgrippo/Run2018_hh_bbtautau/CMSSW_10_2_11/src/miniAOD_Signal_SM/0863FEA7-6BB1-E811-A49A-A0369FC5E51C.root > signal_SM_2017.txt
     # Run in local interactively
-    cmsRun h-tautau/Production/python/Production.py fileList=Graviton_450_local.txt fileNamePrefix='file:/gpfs/ddn/cms/user/grippo/Run2017_analysis_hh_bbtautau/CMSSW_9_4_4/src/miniaod/' anaChannels=all applyTriggerMatch=True sampleType=Fall17MC globalTag=94X_mc2017_realistic_v13 runSVfit=False runKinFit=False tupleOutput=eventTuple_Graviton_450.root maxEvents=100
-    # Tau Run2017B - if not in Pisa download it and put the correct path in the txt
-    echo /store/data/Run2017B/Tau/MINIAOD/31Mar2018-v1/00000/040B1CD3-9437-E811-8D93-A4BF01158FE0.root > Tau_B.txt
+    cmsRun h-tautau/Production/python/Production.py fileList=signal_SM.txt fileNamePrefix=file: anaChannels=all applyTriggerMatch=True sampleType=MC_17 runSVfit=False runKinFit=False tupleOutput=signal_try.root maxEvents=100 storeLHEinfo=True saveGenParticleInfo=True isEmbedded=False
+    # Same for data Tau 2017
+    echo /afs/cern.ch/work/m/mgrippo/Run2019_hh_bbtautau_slc7/CMSSW_10_2_14/src/data2017/040B1CD3-9437-E811-8D93-A4BF01158FE0.root > Taudata_Tau_2017_B.txt
     # Run in local interactively
-    cmsRun h-tautau/Production/python/Production.py fileList=Tau_RunB_v2.txt fileNamePrefix='file:/gpfs/ddn/cms/user/grippo/Run2017_analysis_hh_bbtautau/CMSSW_9_4_8/src/miniaod/' anaChannels=tauTau applyTriggerMatch=True sampleType=Run2017 globalTag=94X_dataRun2_v6 runSVfit=False runKinFit=False energyScales=Central tupleOutput=eventTuple_RunB_tauTau_v2.root lumiFile=/afs/cern.ch/cms/CAF/CMSCOMM/COMM_DQM/certification/Collisions17/13TeV/ReReco/Cert_294927-306462_13TeV_EOY2017ReReco_Collisions17_JSON.txt maxEvents=10
+    cmsRun h-tautau/Production/python/Production.py fileList=data_Tau_2017.txt fileNamePrefix=file: anaChannels=tauTau applyTriggerMatch=True sampleType=Run2017 tupleOutput=data2017.root runSVfit=False runKinFit=False maxEvents=100
     ```
 
 3. Install framework on the stage out site (e.g. Pisa)
     ```shell
-    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v4/install_framework.sh | bash -s prod17
-    cd CMSSW_9_4_8/src
+    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v5/install_framework.sh | bash -s prod 4
+    cd CMSSW_10_2_16/src
     cmsenv
-    ./run.sh MergeRootFiles --help
+    ./run.sh TupleMerger --help
     ```
 
 ## Setup CRAB working environment
 Each time after login:
 ```shell
-source /cvmfs/cms.cern.ch/crab3/crab.sh
+source /cvmfs/cms.cern.ch/crab3/crab.sh #or .csh 
 voms-proxy-init --voms cms --valid 168:00
 cd CMSSW_DIR/src
 cmsenv
@@ -144,3 +144,25 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
         # OR
         crab resubmit --sitewhitelist=T2_IT_Pisa -d work-area/TASK_AREA
         ```
+2. How to create recovery task.
+    Do this, only if problem can't be solved using crab resubmit and recipes suggested in the previous points.
+    Possible reasons to create a recovery task are:
+    * Some jobs persistently exceed execution time limit, so smaller jobs should be created.
+    * Some bugs in the code which are relevant only in a rare conditions which were met for some jobs in the task.
+        * if bug is can affect also the successfully finished jobs, the entire task should be re-run from scratch.
+
+    Here are the steps to create recovery task:
+    1. Fix all bugs in the code, if there are any.
+    2. Wait until all job has or 'finished' or 'failed' status.
+    3. Retrieve crab report:
+        ```shell
+        crab report -d finished-partial/TASK_AREA
+        ```
+    4. Use file 'results/notFinishedLumis.json' in the task area as the lumi mask for the recovery task.
+        Create recovery task using submit.py:
+        ```shell
+        ./submit.py --work-area work-area --cfg ../python/Production.py --site T2_IT_Pisa --output hh_bbtautau_prod_v3 --jobNames FAILED_TASK_NAME --lumiMask finished-partial/TASK_AREA/results/notFinishedLumis.json --jobNameSuffix _recovery1 FAILED_TASK_CFG
+        ```
+    5. Follow production workflow procedure.
+
+3. Create prepare local jobs (when there are few jobs failed):
