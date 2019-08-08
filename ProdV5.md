@@ -4,24 +4,20 @@
 
 1. Install framework on **lxplus6** in a prod workspace directory without creating CMSSW release area
     ```shell
-    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v5/install_framework.sh | bash -s prod 4
+    curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v5/install_framework.sh | bash -s prod 8
     ```
 
 2. Check framework production functionality interactively for a few samples
     ```shell
     cd CMSSW_10_2_16/src
     cmsenv
-    # choose one sample and if not in Pisa/lxplus download it and put the correct path in the txt. For example
-    echo /afs/cern.ch/work/m/mgrippo/Run2018_hh_bbtautau/CMSSW_10_2_11/src/miniAOD_Signal_SM/0863FEA7-6BB1-E811-A49A-A0369FC5E51C.root > signal_SM_2017.txt
-    # Run in local interactively
-    cmsRun h-tautau/Production/python/Production.py fileList=signal_SM.txt fileNamePrefix=file: anaChannels=all applyTriggerMatch=True sampleType=MC_17 runSVfit=False runKinFit=False tupleOutput=signal_try.root maxEvents=100 storeLHEinfo=True saveGenParticleInfo=True isEmbedded=False
-    # Same for data Tau 2017
-    echo /afs/cern.ch/work/m/mgrippo/Run2019_hh_bbtautau_slc7/CMSSW_10_2_14/src/data2017/040B1CD3-9437-E811-8D93-A4BF01158FE0.root > Taudata_Tau_2017_B.txt
-    # Run in local interactively
-    cmsRun h-tautau/Production/python/Production.py fileList=data_Tau_2017.txt fileNamePrefix=file: anaChannels=tauTau applyTriggerMatch=True sampleType=Run2017 tupleOutput=data2017.root runSVfit=False runKinFit=False maxEvents=100
+    # Run interactively few signal events
+    cmsRun h-tautau/Production/python/Production.py inputFiles=file:/eos/home-k/kandroso/cms-it-hh-bbtautau/prod_v5/test/miniAOD/GluGluToHHTo2B2Tau_node_SM_13TeV_2017.root sampleType=MC_17 applyTriggerMatch=True saveGenTopInfo=False saveGenJetInfo=True applyTriggerCut=False storeLHEinfo=True saveGenParticleInfo=True tupleOutput=signal_try.root maxEvents=100
+    # check the output
+    root -l signal_try.root
     ```
 
-3. Install framework in Pisa
+3. Install the framework in Pisa (using a fai machine with the slc6 image)
     ```shell
     curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/prod_v5/install_framework.sh | bash -s prod 4
     cd CMSSW_10_2_16/src
@@ -34,26 +30,30 @@ Each time after login:
 ```shell
 source /cvmfs/cms.cern.ch/crab3/crab.sh #or .csh 
 voms-proxy-init --voms cms --valid 168:00
-cd CMSSW_DIR/src
+cd CMSSW_DIR/src/h-tautau/Production/crab
 cmsenv
-cd h-tautau/Production/crab
 ```
 
 ## Production spreadsheet legend
 
-- **done**: all crab jobs are successfully finished
-- **tuple**: tuples for a task that have all crab jobs successfully finished are merged and copied to the central storage (in the stage out site or in the cernbox)
-- if samples are finished at **99%** are considered finished, so you should the full procedure explained in the following parts
+- **done**: all crab jobs are successfully finished.
+- **tuple**: tuples for a task that have all crab jobs successfully finished are merged and copied to the central storage in Pisa.
+- **99p** and **99t**: same as **done** and **tuple** defined above, but if samples are finished with **99%** of jobs finished and a few remaining jobs are failed. These samples should be considered as "finished", so you should follow the full procedure explained below. The only exceptions are DATA and embedded samples for which all jobs should be **100%** finished.
 
 ## Production workflow
 
-Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of the production.
+Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end of the production.
+
+0. Define **YEAR** variable
+    <pre>
+    export YEAR=<b>VALUE</b>  # where VALUE is 2016, 2017 or 2018
+    </pre>
 
 1. Submit jobs
     ```shell
     ./submit.py --work-area work-area_$YEAR --cfg ../python/Production.py --site T2_IT_Legnaro --output hh_bbtautau_prod_v5_$YEAR config/$YEAR/config1 [config/$YEAR/config2] ...
     ```
-    * Submit each year and be carefull to use different output folders
+    * Submit each year and be careful to use different output folders
     * PS better to submit each year and wait that the 50% of jobs are finished to submit the others
 
 2. Check jobs status
@@ -61,44 +61,41 @@ Steps 2-6 should be repeated periodically, 1-2 times per day, until the end of t
     ./multicrab.py --workArea work-area_$YEAR --crabCmd status
     ```
     
-    Analyze output of the status command for each task:
+    Analyze the output of the status command for each task:
 
     1. If few jobs were failed without any persistent pattern, resubmit them:
         ```shell
         crab resubmit -d work-area_$YEAR/TASK_AREA
         ```
-    2. If significant amount of jobs are failing, one should investigate the reason and take actions accordingly. For more details see the CRAB troubleshoot section below.
-    3. If all jobs are successfully finished (or 99%), move task area from 'work-area_$YEAR' into 'finished_$YEAR' directory (create it if needed).
+    2. If a significant amount of jobs are failing, one should investigate the reason and take actions accordingly. For more details see the CRAB troubleshoot section below.
+    3. If all jobs are successfully finished (or >=99%), move task area from "_work-area\_**YEAR**_" into "_finished\_**YEAR**_" directory (create it if needed).
         ```shell
         # mkdir -p finished_$YEAR
-        mv work-area/TASK_AREA finished_$YEAR/
+        mv work-area_$YEAR/TASK_AREA finished_$YEAR
         ```
-    Before moving the directory, make sure that all jobs has or 'failed' or 'finished', otherwise wait (use kill command, if necessary).
+    Before moving the directory, make sure that all jobs have status FAILED or FINISHED, otherwise wait (use kill command, if necessary).
 
-    4. Create task lists for tasks in 'finished' directory and transfer them into stage out server.
+    4. Create task lists for tasks in "_finished_" directory and transfer them into Pisa server.
         ```shell
-        if [ -d current-check_$YEAR ] ; then rm -rf prev-check_$YEAR ; mv current-check_$YEAR prev-check_$YEAR ; fi
-        mkdir current-check_$YEAR
-        for NAME in finished_$YEAR ; do ./create_job_list.sh $NAME | sort > current-check_$YEAR/$NAME.txt ; done
+        if [ -f current-check_$YEAR.txt ] ; then rm -f prev-check_$YEAR.txt ; mv current-check_$YEAR.txt prev-check_$YEAR.txt ; fi
+        ./create_job_list.sh finished_$YEAR | sort > current-check_$YEAR.txt
         ```
     5. For all tasks from 'finished_$YEAR' (especially if they are 99%) create crab reports
         ```shell
         # mkdir -p crab_results_$YEAR
-        $YEAR/finished e fai il loop per for YEAR in 2016
-        for NAME in $YEAR/finished ; do for JOB in $(ls $NAME) ; do if [ ! -f "$NAME/$JOB/results/&JOB.tar..." ] ; then echo "$NAME/$JOB" ; crab report  -d "$NAME/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz $NAME/$JOB/results/ ; fi ; done ; done
+        for JOB in $(ls finished_$YEAR) ; do if [ ! -f "finished_$YEAR/$JOB/results/$JOB.tar.gz" ] ; then echo "finished_$YEAR/$JOB" ; crab report  -d "finished_$YEAR/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz finished_$YEAR/$JOB/results/ ; fi ; done
         ``` 
-       in order to have the possibility to run the jobs that are missing.
+       This config will allow rerunning the task partially if it would be required in the future.
        
-    6. Update prod_v5_$YEAR spreadsheet accordingly. If the jobs are finished at 99% report this on the spreadsheet
+    6. Update prod_v5/$YEAR spreadsheet accordingly following the notation defined in the section above [production-spreadsheet-legend](https://github.com/hh-italian-group/hh-bbtautau/wiki/ProdV5/#production-spreadsheet-legend). You can use the following command line to get a list of the newly finished tasks:
         ```shell
-        for NAME in finished_$YEAR ; do echo "$NAME:" ; if [ -f prev-check_$YEAR/$NAME.txt ] ; then diff current-check_$YEAR/$NAME.txt prev-check_$YEAR/$NAME.txt ; else cat current-check_$YEAR/$NAME.txt ; fi ; done
+        if [ -f prev-check_$YEAR.txt ] ; then diff current-check_$YEAR.txt prev-check_$YEAR.txt ; else cat current-check_$YEAR.txt ; fi
         ```
 3. Now the stage out is done in Legnaro, so before doing merge we should copy files from Legnaro to Pisa. So in order to check files there and transfer them to Pisa you should do the following steps in Pisa:
-    1. run voms-proxy-init --voms cms --valid 168:00 (no cms environment)
+    1. run `voms-proxy-init --voms cms --valid 168:00`
     2. check the directory:
-       ```shell
-       gfal-ls -l "srm://t2-srm-02.lnl.infn.it:8443/srm/managerv2?SFN=/pnfs/lnl.infn.it/data/cms/store/user/$LXPLUS_USER/hh_bbtautau_prod_v5_$YEAR”
-        ```
+       <pre>
+       gfal-ls -l "srm://t2-srm-02.lnl.infn.it:8443/srm/managerv2?SFN=/pnfs/lnl.infn.it/data/cms/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b>”</pre>
     3. then you have to copy the files on gridui (where you expect to run the merging code); you should create a folder where inside you should copy folder by folder the samples:
        ```shell
        ./AnalysisTools/Run/python/gfal-cp.py T2_IT_Legnaro:/store/user/mgrippo/hh_bbtautau_prod_v5_$YEAR/$SAMPLE_FOLDER $OUTPUT_FOLDER_IN_GRIDUI_PER_YEAR
