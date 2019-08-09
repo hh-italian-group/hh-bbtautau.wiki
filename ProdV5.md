@@ -38,13 +38,13 @@ cmsenv
 
 - **done**: all crab jobs are successfully finished.
 - **tuple**: tuples for a task that have all crab jobs successfully finished are merged and copied to the central storage in Pisa.
-- **99p** and **99t**: same as **done** and **tuple** defined above, but if samples are finished with **99%** of jobs finished and a few remaining jobs are failed. These samples should be considered as "finished", so you should follow the full procedure explained below. The only exceptions are DATA and embedded samples for which all jobs should be **100%** finished.
+- **99p** and **99t**: same as **done** and **tuple** defined above, but for the tasks for which at least **99%** of jobs are successfully finished, while a few remaining jobs have failed. These tasks should be considered as "finished", so you should follow the full procedure explained below. The only exceptions are DATA and embedded samples for which all jobs should be **100%** finished.
 
 ## Production workflow
 
 Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end of the production.
 
-0. Define **YEAR** variable
+0. Define _YEAR_ variable
     <pre>
     export YEAR=<b>VALUE</b>  # where VALUE is 2016, 2017 or 2018
     </pre>
@@ -53,8 +53,10 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
     ```shell
     ./submit.py --work-area work-area_$YEAR --cfg ../python/Production.py --site T2_IT_Legnaro --output hh_bbtautau_prod_v5_$YEAR config/$YEAR/config1 [config/$YEAR/config2] ...
     ```
+    * run `./submit.py --help` to get more details about available parameters.
     * Submit each year and be careful to use different output folders
-    * PS better to submit each year and wait that the 50% of jobs are finished to submit the others
+    * In order to avoid saturation of the CRAB scheduler, it is better to submit one year at the time and wait that about 50% of jobs are finished before submitting the other years
+    * The embedded samples are published in _phys03_ DBS, therefore `--inputDBS phys03` should be specified during the submission.
 
 2. Check jobs status
     ```shell
@@ -68,50 +70,48 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         crab resubmit -d work-area_$YEAR/TASK_AREA
         ```
     2. If a significant amount of jobs are failing, one should investigate the reason and take actions accordingly. For more details see the CRAB troubleshoot section below.
-    3. If all jobs are successfully finished (or >=99%), move task area from "_work-area\_**YEAR**_" into "_finished\_**YEAR**_" directory (create it if needed).
+    3. If all jobs are successfully finished (or >=99%), move task area from "_work-area\_$YEAR_" into "_finished\_$YEAR_" directory (create it if needed).
         ```shell
         # mkdir -p finished_$YEAR
         mv work-area_$YEAR/TASK_AREA finished_$YEAR
         ```
     Before moving the directory, make sure that all jobs have status FAILED or FINISHED, otherwise wait (use kill command, if necessary).
 
-    4. Create task lists for tasks in "_finished_" directory and transfer them into Pisa server.
+    4. Create task lists for tasks in "_finished\_$YEAR_" directory and transfer them into Pisa server.
         ```shell
         if [ -f current-check_$YEAR.txt ] ; then rm -f prev-check_$YEAR.txt ; mv current-check_$YEAR.txt prev-check_$YEAR.txt ; fi
         ./create_job_list.sh finished_$YEAR | sort > current-check_$YEAR.txt
         ```
-    5. For all tasks from 'finished_$YEAR' (especially if they are 99%) create crab reports
+    5. For all tasks from "_finished\_$YEAR_" (especially if they are 99%) create crab reports
         ```shell
         # mkdir -p crab_results_$YEAR
         for JOB in $(ls finished_$YEAR) ; do if [ ! -f "finished_$YEAR/$JOB/results/$JOB.tar.gz" ] ; then echo "finished_$YEAR/$JOB" ; crab report  -d "finished_$YEAR/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz finished_$YEAR/$JOB/results/ ; fi ; done
         ``` 
-       This config will allow rerunning the task partially if it would be required in the future.
+       This config will allow rerunning the task partially in case if it would be needed in the future.
        
-    6. Update prod_v5/$YEAR spreadsheet accordingly following the notation defined in the section above [production-spreadsheet-legend](https://github.com/hh-italian-group/hh-bbtautau/wiki/ProdV5/#production-spreadsheet-legend). You can use the following command line to get a list of the newly finished tasks:
+    6. Update _prod\_v5/$YEAR_ spreadsheet accordingly following the notation defined in the section above [production-spreadsheet-legend](https://github.com/hh-italian-group/hh-bbtautau/wiki/ProdV5/#production-spreadsheet-legend). You can use the following command line to get a list of the newly finished tasks:
         ```shell
         if [ -f prev-check_$YEAR.txt ] ; then diff current-check_$YEAR.txt prev-check_$YEAR.txt ; else cat current-check_$YEAR.txt ; fi
         ```
-3. Now the stage out is done in Legnaro, so before doing merge we should copy files from Legnaro to Pisa. So in order to check files there and transfer them to Pisa you should do the following steps in Pisa:
+3. The stage out is done in Legnaro, so before doing merge we should copy files from Legnaro to Pisa. In order to check files there and transfer them to Pisa you should do the following steps in Pisa:
     1. run `voms-proxy-init --voms cms --valid 168:00`
     2. check the directory:
-       <pre>
-       gfal-ls -l "srm://t2-srm-02.lnl.infn.it:8443/srm/managerv2?SFN=/pnfs/lnl.infn.it/data/cms/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b>”</pre>
+        <pre>
+        ./AnalysisTools/Run/python/gfal-ls.py T2_IT_Legnaro:/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b></pre>
     3. then you have to copy the files on gridui (where you expect to run the merging code); you should create a folder where inside you should copy folder by folder the samples:
-       ```shell
-       ./AnalysisTools/Run/python/gfal-cp.py T2_IT_Legnaro:/store/user/mgrippo/hh_bbtautau_prod_v5_$YEAR/$SAMPLE_FOLDER $OUTPUT_FOLDER_IN_GRIDUI_PER_YEAR
-        ```
-      PS. if it fails before end of download, you should delete the last downloaded file (not all) and rerun the script
+       <pre>
+       ./AnalysisTools/Run/python/gfal-cp.py T2_IT_Legnaro:/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b>/<b>SAMPLE_FOLDER</b> <b>OUTPUT_FOLDER_IN_GRIDUI_PER_YEAR</b></pre>
+      P.S. If copy fails before downloading all the files, you should delete the last downloaded file (not all of them) and rerun the script.
 
-4. Submit merge jobs output files on the stage out server (before running this procedure the software has to be installed).
-    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create list of new
-       jobs to submit.
-        * N.B. The file current-check_$YEAR/*.txt has to be transferred from lxplus to stage out server in the src directory in order to run find_new_jobs.sh.
+4. Submit merge jobs output files on the Pisa server.
+    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create a list of new jobs to submit.
+        * N.B. The file `current-check_$YEAR/*.txt` has to be transferred from lxplus to the Pisa server in the src directory in order to run `find_new_jobs.sh`.
         ```shell
         ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR/finished.txt output_$YEAR/tuples > finished_$YEAR.txt
         ```
-        * N.B. Check that in the created job lists there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs.
+        * N.B. Check that in the created job lists there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs from the list.
 
-    2. Submit merge jobs in the interactive queue in stage out server Pisa on fai machine (bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash), using the following command line, where CRAB_OUTPUT_PATH is the folder in Pisa where you copied the files from Legnaro:
+    2. Submit merge jobs in the interactive queue in Pisa server on a fai machine (`bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash`), using the following command line, where `CRAB_OUTPUT_PATH` is the folder in Pisa where you copied the files from Legnaro:
        ```shell
         ./h-tautau/Instruments/submit_tuple_hadd.sh interactive finished_$YEAR.txt output_$YEAR/merge CRAB_OUTPUT_PATH
         ```
@@ -122,7 +122,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         ```
     
 
-5. Split large merged files into several parts in order to satisfy cernbox requirement that file size should be less than 50GB.
+5. Split large merged files into several parts in order to satisfy a CernBox requirement that file size should be less than 50GB.
     ```shell
     # mkdir -p output_$YEAR/tuples_split
     ./h-tautau/Instruments/python/split_tuple_file.py --input output_$YEAR/tuples/SAMPLE.root --output output_$YEAR/tuples_split/SAMPLE.root
@@ -130,20 +130,19 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
     mv output_$YEAR/tuples_split/SAMPLE*.root output_$YEAR/tuples
     ```
 
-6. Transfer tuple files into the local tuple storage. Pisa: /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples$YEAR_v5/.
-    * For 100% complete tasks use Full sub-directory.
+6. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full`.
     ```shell
     # Full
-    rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' --dry-run output_$YEAR/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples$YEAR_v5/Full
+    rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' --dry-run output_$YEAR/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full
     # if everything ok
-    rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' output_$YEAR/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples$YEAR_v5/Full
+    rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' output_$YEAR/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full
     ```
     * Update prod_v5_$YEAR spreadsheet accordingly.
-    * Tuples the will be transfered by the production coordinator into the central prod_v5_$YEAR cernbox directory: /eos/user/k/kandroso/cms-it-hh-bbtautau/Tuples$YEAR_v4.
+    * Tuples the will be transfered by the production coordinator into the central prod_v5_$YEAR cernbox directory: `/eos/home-k/kandroso/cms-it-hh-bbtautau/Tuples${YEAR}_v5`.
 
-7. Transfer crab results in /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples$YEAR_v5/crab_results_$YEAR
+7. Transfer crab results in `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
    ```shell
-    scp -r $LXPLUS_USERNAME@lxplus6.cern.ch:/$PATH_FROM_LXPLUS/crab_results_$YEAR /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples$YEAR_v5/crab_results_$YEAR
+    rsync -auv --chmod=g+rw LXPLUS_USERNAME@lxplus.cern.ch:/PATH_FROM_LXPLUS/crab_results_$YEAR/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
     ```
 
 8. When all production is over, after few weeks of safety delay, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
@@ -164,14 +163,15 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         # OR
         crab resubmit --sitewhitelist=T2_IT_Pisa -d work-area_$YEAR/TASK_AREA
         ```
-2. How to create recovery task.
-    Do this, only if problem can't be solved using crab resubmit and recipes suggested in the previous points.
+2. How to create a recovery task.
+    Do this, only if the problem can't be solved using crab resubmit and recipes suggested in the previous points.
     Possible reasons to create a recovery task are:
-    * Some jobs persistently exceed execution time limit, so smaller jobs should be created.
+    * Some jobs persistently exceed the execution time limit, so smaller jobs should be created.
     * Some bugs in the code which are relevant only in a rare conditions which were met for some jobs in the task.
         * if bug is can affect also the successfully finished jobs, the entire task should be re-run from scratch.
+    * Other non-reproducible crab issues
 
-    Here are the steps to create recovery task:
+    Here are the steps to create a recovery task:
     1. Fix all bugs in the code, if there are any.
     2. Wait until all job has or 'finished' or 'failed' status.
     3. Retrieve crab report:
@@ -183,10 +183,10 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         ```shell
         ./submit.py --work-area work-area --cfg ../python/Production.py --site T2_IT_Legnaro --output hh_bbtautau_prod_v5 --jobNames FAILED_TASK_NAME --lumiMask finished-partial/TASK_AREA/results/notFinishedLumis.json --jobNameSuffix _recovery1 FAILED_TASK_CFG
         ```
-    5. Follow production workflow procedure.
+    5. Follow the production workflow procedure.
 
 3. Create prepare local jobs (when there are few jobs failed):
-    1. Once you have setup the environment, you need to create the CRAB project directory for your task. If you         have already submitted the task you can simply cd to the project directory created at submission time or create it with the crab remake command; 
+    1. Once you have set up the environment, you need to create the CRAB project directory for your task. If you         have already submitted the task you can simply cd to the project directory created at submission time or create it with the crab remake command; 
     2. have not yet submitted the task, do it with the --dryrun option 
     Once the CRAB project directory is created, execute
     ```shell
