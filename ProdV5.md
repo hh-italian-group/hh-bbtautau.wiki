@@ -100,7 +100,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         ./AnalysisTools/Run/python/gfal-ls.py T2_IT_Legnaro:/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b></pre>
     3. then you have to copy the files on gridui (where you expect to run the merging code); you should create a folder where inside you should copy folder by folder the samples:
        <pre>
-       ./AnalysisTools/Run/python/gfal-cp.py T2_IT_Legnaro:/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b>/<b>SAMPLE_FOLDER</b> <b>OUTPUT_FOLDER_IN_GRIDUI_PER_YEAR</b></pre>
+       ./AnalysisTools/Run/python/gfal-cp.py --exclude '.*\.log\.tar\.gz$' T2_IT_Legnaro:/store/user/<b>LXPLUS_USER</b>/hh_bbtautau_prod_v5_<b>YEAR</b>/<b>SAMPLE_FOLDER</b> <b>OUTPUT_FOLDER_IN_GRIDUI_PER_YEAR</b></pre>
       P.S. If copy fails before downloading all the files, you should delete the last downloaded file (not all of them) and rerun the script.
 
 4. Submit merge jobs output files on the Pisa server.
