@@ -105,9 +105,9 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
 
 4. Submit merge jobs output files on the Pisa server.
     1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create a list of new jobs to submit.
-        * N.B. The file `current-check_$YEAR/*.txt` has to be transferred from lxplus to the Pisa server in the src directory in order to run `find_new_jobs.sh`.
+        * N.B. The file `current-check_$YEAR.txt` has to be transferred from lxplus to the Pisa server in the src directory in order to run `find_new_jobs.sh`.
         ```shell
-        ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR/finished.txt output_$YEAR/tuples > finished_$YEAR.txt
+        ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR.txt output_$YEAR/tuples > finished_$YEAR.txt
         ```
         * N.B. Check that in the created job lists there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs from the list.
 
