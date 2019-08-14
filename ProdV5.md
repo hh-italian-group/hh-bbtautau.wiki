@@ -85,7 +85,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
     5. For all tasks from "_finished\_$YEAR_" (especially if they are 99%) create crab reports
         ```shell
         # mkdir -p crab_results_$YEAR
-        for JOB in $(ls finished_$YEAR) ; do if [ ! -f "finished_$YEAR/$JOB/results/$JOB.tar.gz" ] ; then echo "finished_$YEAR/$JOB" ; crab report  -d "finished_$YEAR/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz finished_$YEAR/$JOB/results/ ; fi ; done
+        for JOB in $(ls finished_$YEAR) ; do if [ ! -f "crab_results_$YEAR/$JOB.tar.gz" ] ; then echo "finished_$YEAR/$JOB" ; crab report  -d "finished_$YEAR/$JOB" ; tar -czvf crab_results_$YEAR/$JOB.tar.gz finished_$YEAR/$JOB/results/ ; fi ; done
         ``` 
        This config will allow rerunning the task partially in case if it would be needed in the future.
        
