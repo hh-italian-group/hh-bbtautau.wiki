@@ -142,7 +142,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
 
 7. Transfer crab results in `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
    ```shell
-    rsync -auv --chmod=g+rw LXPLUS_USERNAME@lxplus.cern.ch:/PATH_FROM_LXPLUS/crab_results_$YEAR/ /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
+    rsync -auv --chmod=g+rw "LXPLUS_USERNAME@lxplus.cern.ch:/PATH_FROM_LXPLUS/crab_results_$YEAR/*.tar.gz" /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
     ```
 
 8. When all production is over, after few weeks of safety delay, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
