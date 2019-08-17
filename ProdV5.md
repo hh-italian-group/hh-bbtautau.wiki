@@ -121,16 +121,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
         ./h-tautau/Instruments/collect_tuple_hadd.sh output_$YEAR/merge output_$YEAR/tuples
         ```
     
-
-5. Split large merged files into several parts in order to satisfy a CernBox requirement that file size should be less than 50GB.
-    ```shell
-    # mkdir -p output_$YEAR/tuples_split
-    ./h-tautau/Instruments/python/split_tuple_file.py --input output_$YEAR/tuples/SAMPLE.root --output output_$YEAR/tuples_split/SAMPLE.root
-    # copy split files back into the original directory
-    mv output_$YEAR/tuples_split/SAMPLE*.root output_$YEAR/tuples
-    ```
-
-6. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full`.
+5. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full`.
     ```shell
     # Full
     rsync -auv --chmod=g+rw --exclude '*sub[0-9].root' --exclude '*recovery[0-9].root' --dry-run output_$YEAR/tuples/*.root /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/Full
@@ -140,12 +131,12 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
     * Update prod_v5_$YEAR spreadsheet accordingly.
     * Tuples the will be transfered by the production coordinator into the central prod_v5_$YEAR cernbox directory: `/eos/home-k/kandroso/cms-it-hh-bbtautau/Tuples${YEAR}_v5`.
 
-7. Transfer crab results in `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
+6. Transfer crab results in `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
    ```shell
     rsync -auv --chmod=g+rw "LXPLUS_USERNAME@lxplus.cern.ch:/PATH_FROM_LXPLUS/crab_results_$YEAR/*.tar.gz" /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v5/crab_results
     ```
 
-8. When all production is over, after few weeks of safety delay, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
+7. When all production is over, after few weeks of safety delay, delete remaining crab output directories and root files in your area to reduce unnecessary storage usage.
 
 ## CRAB troubleshoot
 1. Common failure reasons
