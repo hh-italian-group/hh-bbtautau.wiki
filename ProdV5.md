@@ -172,7 +172,7 @@ Steps 0, 2-6 should be repeated periodically, 1-2 times per day, until the end o
     4. Use file 'results/notFinishedLumis.json' in the task area as the lumi mask for the recovery task.
         Create recovery task using submit.py:
         ```shell
-        ./submit.py --work-area work-area --cfg ../python/Production.py --site T2_IT_Legnaro --output hh_bbtautau_prod_v5 --jobNames FAILED_TASK_NAME --lumiMask finished-partial/TASK_AREA/results/notFinishedLumis.json --jobNameSuffix _recovery1 FAILED_TASK_CFG
+        ./submit.py --work-area work-area_$YEAR --cfg ../python/Production.py --site T2_IT_Legnaro --output hh_bbtautau_prod_v5_$YEAR --jobNames FAILED_TASK_NAME --lumiMask finished-partial/TASK_AREA/results/notFinishedLumis.json --jobNameSuffix _recovery1 FAILED_TASK_CFG
         ```
     5. Follow the production workflow procedure.
 
