@@ -1,3 +1,8 @@
+Before starting production compile CacheTupleProducer executible:
+```sh
+./run.sh CacheTupleProducer --help
+```
+
 Command line example
 ```sh
 ./h-tautau/Instruments/python/submit_cache_producer.py --input /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v5/Full --output output/Tuples2016_v5/None --central-output /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples2016_v5/Cache/None --pattern 'GluGluToHHTo2B2Tau.*\.root' --unc-sources None --period Run2016 --queue cms
