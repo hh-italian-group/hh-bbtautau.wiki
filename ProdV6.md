@@ -98,7 +98,7 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
     1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create a list of new jobs to submit.
         * N.B. The file `current-check_$YEAR.txt` has to be transferred from lxplus to the Pisa server in the src directory in order to run `find_new_jobs.sh`.
         ```shell
-        ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR.txt output_$YEAR/tuples > finished_$YEAR.txt
+        ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR.txt output_$YEAR/tuples /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full > finished_$YEAR.txt
         ```
         * N.B. Check that in the created job lists there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs from the list.
 
@@ -114,7 +114,7 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
     
 4. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full`.
     ```shell
-    find output_$YEAR/tuples -name '*.root' ! -name '*sub[0-9].root' ! -name '*recovery[0-9].root' -exec chmod g+rw {} \; -exec mv {} /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full/ \;
+    find output_$YEAR/tuples -name '*.root' ! -name '*sub[0-9].root' ! -name '*recovery[0-9].root' -exec echo {} \; -exec chmod g+rw {} \; -exec mv {} /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full/ \;
     ```
     * Update prod_v6_$YEAR spreadsheet accordingly.
 
