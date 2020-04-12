@@ -46,8 +46,7 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
 
 0. Define _YEAR_ variable
     <pre>
-    export YEAR=<b>VALUE</b>  # where VALUE is 2016, 2017 or 2018
-    </pre>
+    export YEAR=<b>VALUE</b>  # where VALUE is 2016, 2017 or 2018</pre>
 
 1. Submit jobs
     ```shell
@@ -95,22 +94,17 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
         ```
 
 3. Submit merge jobs output files on the Pisa server.
-    1. If some merge jobs were already created during the previous iteration, use find_new_jobs.sh to create a list of new jobs to submit.
-        * N.B. The file `current-check_$YEAR.txt` has to be transferred from lxplus to the Pisa server in the src directory in order to run `find_new_jobs.sh`.
+    1. The file `current-check_$YEAR.txt` has to be transferred from lxplus to the Pisa server in the src directory.
+    2. Submit merge jobs in the interactive queue in Pisa server from a fai machine (`bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash`):
         ```shell
-        ./h-tautau/Instruments/find_new_jobs.sh current-check_$YEAR.txt output_$YEAR/tuples /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full > finished_$YEAR.txt
+        python -u h-tautau/Instruments/python/submit_tuple_merger.py --queue interactive --crab-outputs /gpfs/ddn/srm/cms/store/user/USER/hh_bbtautau_prod_v6_$YEAR --finished-tasks current-check_$YEAR.txt --output output_$YEAR/merge --central-output /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full 2>&1 | tee status_${YEAR}_$(date +"%Y-%m-%dT%H%M").log
         ```
-        * N.B. Check that in the created job lists there are no jobs which are still running in batch system queue for merge (bjobs command on gridui). In case remove these jobs from the list.
-
-    2. Submit merge jobs in the cms queue in Pisa server from a fai machine (`bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash`), using the following command line, where `CRAB_OUTPUT_PATH` is the folder in Pisa where you copied the files from Legnaro:
-       ```shell
-        ./h-tautau/Instruments/submit_tuple_hadd.sh cms finished_$YEAR.txt output_$YEAR/merge CRAB_OUTPUT_PATH
-        ```
-
-    3. Collect finished jobs (this script can be run as many times as you want).
-        ```shell
-        ./h-tautau/Instruments/collect_tuple_hadd.sh output_$YEAR/merge output_$YEAR/tuples /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full/
-        ```
+        * If some jobs are failed or not present in the batch system queue - remove the output folders of these jobs
+            ```shell
+            LOG_FILE=$(ls -t status_${YEAR}_*.log | head -1); cat $LOG_FILE | grep -E ': failed' | sed -E 's/(.*):.*/\1/' | xargs -n 1 -I JOB rm -r output_$YEAR/merge/JOB
+            ```
+        * This script can be run as many times as you want
+        * You can also use cms queue, but larger merge jobs usually require a substantial amount of RAM, and will fail in the cms queue with a high probability.
     
 4. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full`.
     ```shell
