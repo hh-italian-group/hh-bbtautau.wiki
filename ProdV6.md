@@ -95,7 +95,7 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
 
 3. Submit merge jobs output files on the Pisa server.
     1. The file `current-check_$YEAR.txt` has to be transferred from lxplus to the Pisa server in the src directory.
-    2. Submit merge jobs in the interactive queue in Pisa server from a fai machine (`bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash`):
+    2. Submit merge jobs in the `interactive` queue in Pisa server from a fai machine (`bsub -Is -n 1 -q fai -a "docker-sl6" /bin/bash`):
         ```shell
         python -u h-tautau/Instruments/python/submit_tuple_merger.py --queue interactive --crab-outputs /gpfs/ddn/srm/cms/store/user/USER/hh_bbtautau_prod_v6_$YEAR --finished-tasks current-check_$YEAR.txt --output output_$YEAR/merge --central-output /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full 2>&1 | tee status_${YEAR}_$(date +"%Y-%m-%dT%H%M").log
         ```
@@ -104,7 +104,8 @@ Steps 0, 2-6 should be repeated periodically, at least once per day, until the e
             LOG_FILE=$(ls -t status_${YEAR}_*.log | head -1); cat $LOG_FILE | grep -E ': failed' | sed -E 's/(.*):.*/\1/' | xargs -n 1 -I JOB rm -r output_$YEAR/merge/JOB
             ```
         * This script can be run as many times as you want
-        * You can also use cms queue, but larger merge jobs usually require a substantial amount of RAM, and will fail in the cms queue with a high probability.
+        * If you use `interactive` queue, to transfer finished jobs in the central area, you need to run `submit_tuple_merger.py` the second time.
+        * You can also use `cms` queue, but larger merge jobs usually require a substantial amount of RAM, and will fail in the cms queue with a high probability.
     
 4. Transfer tuple files into the central tuple storage in Pisa: `/gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v6/Full`.
     ```shell
