@@ -31,7 +31,7 @@
 
 The following command line should be used to submit and control jobs:
 ```shell
-UNC=None; YEAR=2018; VER=6; python -u ./h-tautau/Instruments/python/submit_cache_producer.py --input /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Full --output output/Tuples${YEAR}_v$VER/$UNC --central-output /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Cache/$UNC --pattern '.*\.root' --unc-sources $UNC --period Run${YEAR} --queue cms --data-file-pattern '.*Run201[678][A-H].*' --long-jobs /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Cache/long_jobs.txt 2>&1 | tee status_${YEAR}_v${VER}_${UNC}_$(date +"%Y-%m-%dT%H%M").log
+UNC=XXX; YEAR=XXX; VER=6; python -u ./h-tautau/Instruments/python/submit_cache_producer.py --input /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Full --output output/Tuples${YEAR}_v$VER/$UNC --central-output /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Cache/$UNC --pattern '.*\.root' --unc-sources $UNC --period Run${YEAR} --queue cms --data-file-pattern '.*Run201[678][A-H].*' --long-jobs /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v$VER/Cache/long_jobs.txt 2>&1 | tee status_${YEAR}_v${VER}_${UNC}_$(date +"%Y-%m-%dT%H%M").log
 ```
 where UNC and YEAR values should be changing accordingly.
 
@@ -41,7 +41,7 @@ The recommended job duration is around 6 hours.
 
 For the consecutive iterations, the execution time statistics collected during the previous round can be used to automatically create `long_jobs.txt`:
 ```shell
-UNC=None; YEAR=2018; VER=6; ./h-tautau/Instruments/python/export_cache_summary.py /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v${VER}/Cache/${UNC}/ > job_summary.csv
+UNC=XXX; YEAR=XXX; VER=6; ./h-tautau/Instruments/python/export_cache_summary.py /gpfs/ddn/cms/user/androsov/store/cms-it-hh-bbtautau/Tuples${YEAR}_v${VER}/Cache/${UNC}/ > job_summary.csv
 ./h-tautau/Instruments/python/create_cache_splitting.py --input job_summary.csv --max-exe-time 6 > long_jobs.txt
 ```
 
@@ -49,7 +49,7 @@ UNC=None; YEAR=2018; VER=6; ./h-tautau/Instruments/python/export_cache_summary.p
 
 Once the reason that caused jobs to fail is understood and fixed, the output directories of the failed jobs should be removed using the information from the last status long:
 ```shell
-UNC=None; YEAR=2018; VER=6; LOG_FILE=$(ls -t status_${YEAR}_v${VER}_${UNC}_*.log | head -1); cat $LOG_FILE | grep -E ': failed' | sed -E 's/^(.*)_(eTau|muTau|tauTau)(|.*):.*/\2\/\1\3/' | xargs -n 1 -I JOB rm -r output/Tuples${YEAR}_v${VER}/$UNC/JOB
+UNC=XXX; YEAR=XXX; VER=6; LOG_FILE=$(ls -t status_${YEAR}_v${VER}_${UNC}_*.log | head -1); cat $LOG_FILE | grep -E ': failed' | sed -E 's/^(.*)_(eTau|muTau|tauTau)(|.*):.*/\2\/\1\3/' | xargs -n 1 -I JOB rm -r output/Tuples${YEAR}_v${VER}/$UNC/JOB
 ```
 
 ### Uncertainty variations
