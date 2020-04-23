@@ -49,7 +49,7 @@ UNC=None; YEAR=2018; VER=6; ./h-tautau/Instruments/python/export_cache_summary.p
 
 Once the reason that caused jobs to fail is understood and fixed, the output directories of the failed jobs should be removed using the information from the last status long:
 ```shell
-UNC=None; YEAR=2018; VER=6; LOG_FILE=$(ls -t status_${YEAR}_v${VER}_${UNC}_*.log | head -1); cat $LOG_FILE | grep -E ': submitted' | sed -E 's/^(.*)_(eTau|muTau|tauTau)(|.*):.*/\2\/\1\3/' | xargs -n 1 -I JOB rm -r output/Tuples${YEAR}_v${VER}/$UNC/JOB
+UNC=None; YEAR=2018; VER=6; LOG_FILE=$(ls -t status_${YEAR}_v${VER}_${UNC}_*.log | head -1); cat $LOG_FILE | grep -E ': failed' | sed -E 's/^(.*)_(eTau|muTau|tauTau)(|.*):.*/\2\/\1\3/' | xargs -n 1 -I JOB rm -r output/Tuples${YEAR}_v${VER}/$UNC/JOB
 ```
 
 ### Uncertainty variations
