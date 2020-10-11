@@ -75,7 +75,3 @@ UNC=XXX; YEAR=XXX; VER=6; LOG_FILE=$(ls -t status_${YEAR}_v${VER}_${UNC}_*.log |
 1. TauES_DM11
 1. EleFakingTauES_DM0
 1. EleFakingTauES_DM1
-1. EleFakingTauES_3prong
-1. MuFakingTauES_DM0
-1. MuFakingTauES_DM1
-1. MuFakingTauES_3prong
