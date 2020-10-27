@@ -1,6 +1,6 @@
 # Installation instructions
 
-## How to install on Scientific Linux 6 with CMSSW
+## How to install on CentOS 7 with CMSSW
 
 The recommended way to install hh-italian-group framework is by using [install_framework.sh](https://github.com/hh-italian-group/h-tautau/blob/master/install_framework.sh) script.
 
