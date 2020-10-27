@@ -15,8 +15,6 @@ Examples:
 curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/master/install_framework.sh | bash -s prod
 # For tuples analysis
 curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/master/install_framework.sh | bash -s ana
-# For limits extraction
-curl -s https://raw.githubusercontent.com/hh-italian-group/h-tautau/master/install_framework.sh | bash -s limits
 ```
 
 ## How to install on Mac OS X (**OBSOLETE**)
